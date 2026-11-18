@@ -11,5 +11,5 @@ export default defineConfig({
       },
     },
   },
-  test: { globals: true, environment: "node" },
+  test: { globals: true, environment: "node", include: ["tests/**/*.test.ts"] },
 });
