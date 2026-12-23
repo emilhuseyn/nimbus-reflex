@@ -5,7 +5,7 @@ leaderboard on a second screen that works without Wi-Fi.
 
 Entry for Category 3 (Event Mini Game) of the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026.
 
-![Results screen](e2e/shots/results-EMI.png)
+![Results screen with today's skill profile](e2e/shots/skill-profile.png)
 
 ## How a run goes
 
@@ -15,9 +15,17 @@ Entry for Category 3 (Event Mini Game) of the Cloud9 x JetBrains "Sky's The Limi
 | Round 1: Flick | 20 s | Click each target before its ring runs out. Targets get shorter-lived as the round goes. | Flick speed and accuracy |
 | Round 2: Track | 20 s | Hold the button and keep the crosshair on a target that moves faster and faster | Tracking |
 | Round 3: Decide | 20 s | Click the orange diamonds, leave the blue circles alone | Target discrimination under time pressure |
-| Results | | See score, tier, median reaction time, accuracy, time on target. Pick initials with the arrows and press SAVE. | |
+| Results | | See score, tier, median reaction time, accuracy, time on target, and a skill profile against today's players. Pick initials with the arrows and press SAVE. | |
 
 About 68 seconds in total, then the game goes back to the title screen by itself.
+
+### Skill profile against today's players
+
+The results screen ranks each skill of the run against everyone who saved a score today: flick (median
+reaction time), track (time on target) and decide (click accuracy). Each gets "Top 10%", "Top 25%", "Above",
+"At" or "Below today's median", and the player's strongest skill is named. The current run counts as one of
+today's players. With fewer than 5 saved players today it says "Not enough players yet today". Scores saved before
+this feature still load; they simply have no per-round stats to compare.
 
 Threats and allies differ in shape as well as colour (diamond with "!" against a double ring), so the decide round
 works for colour-blind players too.
@@ -63,7 +71,8 @@ Tested two ways:
   every run ends on time, no targets or events leak, and the board stays bounded. Score spread on that run:
   p10 4,039, median 6,449, p90 10,650.
 - `e2e/booth.spec.ts` drives the real game in Chromium with the board open in a second tab: two full runs in a
-  row, initials, save, live board update, back to the title. Screenshots are in `e2e/shots/`.
+  row, initials, save, live board update, back to the title, plus a check that the skill profile is drawn beside
+  the unchanged initials controls. Screenshots are in `e2e/shots/`.
 
 ## Run it
 
@@ -94,14 +103,21 @@ and that survives a full day of strangers. So the design started from the booth,
 
 ## JetBrains tools
 
-To be filled in from the actual Junie sessions, with their logs in `docs/junie/`.
+- **Junie (JetBrains' AI coding agent), through Junie CLI:** built the skill profile (`src/skill-profile.ts`,
+  per-round stats on new leaderboard entries, the results-screen panel, 7 unit tests and a browser test).
+- **Junie code review (`junie --review`):** reviewed that change and found two real bugs: ranks left the current
+  player out of the population, and impossible flick times were not filtered. Junie then fixed both and added
+  boundary tests.
+
+Each run's prompt and Junie's own unedited report are in [`docs/junie/`](docs/junie/). The Junie runs were
+started by an AI agent (Claude Code) on Emil's machine under his JetBrains account, as described there.
 
 ## How it was built (AI disclosure)
 
 Nearly all of the code here was written by AI coding agents. Version 1 (game, leaderboard, soak and browser
-tests, 18 November 2026) was written by Claude Code, Anthropic's coding agent. Features added later with Junie,
-JetBrains' coding agent, are listed above with their session logs. `AGENTS.md` holds the guidelines both agents
-follow.
+tests, 18 November 2026) was written by Claude Code, Anthropic's coding agent. The skill profile was added on
+24 December 2026 by Junie, JetBrains' coding agent, in Junie CLI runs that Claude Code started; see
+`docs/junie/`. `AGENTS.md` holds the guidelines both agents follow.
 
 ## Credits
 

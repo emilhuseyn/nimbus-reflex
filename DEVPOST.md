@@ -14,8 +14,7 @@ Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" H
   **[PENDING: GitHub Pages after the repo is public]**
 - **Demo video (YouTube, public, under 3 minutes):** **[PENDING]**
 - **Bonus prize link (Best AI-Powered Workflow Story):** https://github.com/emilhuseyn/nimbus-reflex/blob/main/AI_SHOWCASE.md **[PENDING]**
-- **Built with:** typescript, vite, canvas, vitest, playwright, junie, jetbrains-air, webstorm **[keep only the
-  JetBrains tools actually used]**
+- **Built with:** typescript, vite, canvas, vitest, playwright, junie **[add webstorm only if it gets used]**
 
 ## About the project
 
@@ -44,7 +43,10 @@ Fans at a Cloud9 booth or offline event, and the booth staff who run it all day.
   Scores live in the browser's `localStorage` and the game signals the board through a `BroadcastChannel`.
 - **Fair daily board**: everyone on the same day gets the same target pattern (the seed is the date).
 - **Colour-blind safe**: threats and allies differ in shape as well as colour.
-- **[PENDING: skill profile]**: the feature added with Junie (see below). One short paragraph once it works.
+- **Skill profile against today's players**: the results screen ranks the run's flick (median reaction time),
+  track (time on target) and decide (click accuracy) against everyone who saved a score today: Top 10%, Top 25%,
+  above, at or below today's median, and names the strongest skill. Fewer than 5 players today: "Not enough
+  players yet today". Older saved scores still load. Built with Junie (below).
 
 ### Methodology write-up
 
@@ -66,14 +68,17 @@ The design started from the booth, not from the genre:
 
 ### JetBrains tools: what each one did
 
-**[PENDING: write only what actually happened.]** Template:
-
-- **Junie (JetBrains' AI coding agent), [Junie CLI / in JetBrains Air in WebStorm]:** implemented the
-  [skill profile] feature from the prompt in `docs/junie/`: [what it built, which tests it added]. Its plan and
-  session log are in `docs/junie/`.
-- **Junie code review (`junie --review`):** reviewed the feature diff; [what it found, what was changed].
-- **WebStorm:** [only if used].
-- The `.junie/` and `.idea/` folders are committed as evidence, as the rules suggest.
+- **Junie (JetBrains' AI coding agent), Junie CLI 26.12.2:** built the skill profile from the prompt in
+  `docs/junie/01-skill-profile.prompt.md`: a pure module `src/skill-profile.ts`, per-round stats stored on new
+  leaderboard entries while old ones still load, the results-screen panel, 7 unit tests and a browser test that
+  checks the panel sits beside the unchanged initials controls.
+- **Junie code review (`junie --review`):** reviewed that change and returned "Needs changes" with two real bugs:
+  ranks left the current player out of today's population (so labels overstated rank), and impossible flick
+  times were not filtered. It reproduced both with throwaway tests.
+- **Junie again:** fixed both findings and added boundary tests. After that: 19 unit tests (including the
+  500-player soak), 2 browser tests and the build pass.
+- Every prompt and Junie's own unedited report are in `docs/junie/`, with session IDs, models and cost (about
+  USD 0.48 for the three runs).
 
 ### How it was built, and by whom (AI disclosure)
 
@@ -81,12 +86,14 @@ Nearly all of the code in this repository was written by AI coding agents, not t
 
 - **Version 1** (game, leaderboard, soak and browser tests, 18 November 2026) was written by Claude Code,
   Anthropic's AI coding agent, from a brief written for this category.
-- **[PENDING] The [skill profile] feature** was implemented by Junie, JetBrains' AI coding agent, on [date].
-  [State who started each Junie run: Emil in the IDE, or an AI agent running Junie CLI on Emil's machine under
-  his JetBrains account.]
-- **Emil Huseynov** [PENDING: list only what he did, for example: chose to enter, set the scope, played and
-  tested the build, recorded the demo video].
-- The demo video uses [Emil's own voice / on-screen captions], no AI-generated voice.
+- **The skill profile** (24 December 2026) was written by Junie, JetBrains' AI coding agent, then reviewed by
+  Junie's code review agent and fixed by Junie. The three Junie CLI runs were started by Claude Code, acting as
+  Emil's operator, on Emil's machine under his JetBrains account (JetBrains AI Ultimate). Emil did not type the
+  Junie prompts. Claude Code wrote the prompts, checked Junie's changes, re-ran the tests and committed them.
+- **Emil Huseynov** chose to enter and decided who runs Junie and which data to use. On his instruction the
+  operator set up his JetBrains account, licences and Junie login. [PENDING: what Emil reviewed himself: the
+  feature, the video.]
+- The demo video uses [PENDING: Emil's own voice / on-screen captions], no AI-generated voice.
 
 ### Challenges
 

@@ -1,6 +1,8 @@
 // Local leaderboard: lives in the booth machine's localStorage, no network needed.
 // The game window and the board window share it, and a BroadcastChannel tells the board to redraw at once.
 
+import type { SkillStats } from "./skill-profile";
+
 export interface Entry {
   initials: string;
   score: number;
@@ -8,6 +10,7 @@ export interface Entry {
   at: string;
   reactionMs: number;
   accuracy: number;
+  skillStats?: SkillStats;
 }
 
 export interface KeyValueStore {

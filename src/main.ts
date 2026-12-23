@@ -5,6 +5,7 @@ import { COLORS, button, drawCrosshair, drawHud, drawPopups, drawSky, drawTarget
 import { dayKey, daySeed } from "./rng";
 import { tierFor } from "./scoring";
 import { H, Session, W, type Result } from "./session";
+import { buildSkillProfile, skillStatsFromResult, type SkillProfile } from "./skill-profile";
 
 // Booth timing: a player who walks away never blocks the next one.
 const ABANDON_MS = 10000; // no input during a round
@@ -21,6 +22,8 @@ const channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL) : n
 let screen: Screen = "attract";
 let session: Session | null = null;
 let result: Result | null = null;
+let profile: SkillProfile | null = null;
+let profileDay = "";
 let rank = 0;
 let screenSince = performance.now();
 let lastInput = performance.now();
@@ -65,6 +68,7 @@ function go(next: Screen): void {
   if (next === "attract") {
     session = null;
     result = null;
+    profile = null;
     popups = [];
     channel?.postMessage({ type: "status", state: "idle" });
   }
@@ -82,7 +86,13 @@ function startRun(): void {
 
 function finishRun(): void {
   result = session ? session.result() : null;
+  refreshProfile();
   go("results");
+}
+
+function refreshProfile(): void {
+  profileDay = dayKey(new Date());
+  profile = result ? buildSkillProfile(skillStatsFromResult(result), board.all(), profileDay) : null;
 }
 
 function saveResult(raw: string): void {
@@ -95,6 +105,7 @@ function saveResult(raw: string): void {
     at: now.toISOString(),
     reactionMs: result.reactionMedianMs,
     accuracy: Math.round(result.accuracy * 1000) / 1000,
+    skillStats: skillStatsFromResult(result),
   });
   channel?.postMessage({ type: "board" });
   go("saved");
@@ -223,8 +234,9 @@ function tick(now: number, dt: number): void {
     const inRound = session.phase === "flick" || session.phase === "track" || session.phase === "decide";
     if (inRound && now - lastInput > ABANDON_MS) return go("attract");
     if (session.done) finishRun();
-  } else if (screen === "results" && now - screenSince > RESULT_IDLE_MS && now - lastInput > RESULT_IDLE_MS) {
-    saveResult("---");
+  } else if (screen === "results") {
+    if (dayKey(new Date()) !== profileDay) refreshProfile();
+    if (now - screenSince > RESULT_IDLE_MS && now - lastInput > RESULT_IDLE_MS) saveResult("---");
   } else if (screen === "saved" && now - screenSince > SAVED_MS) {
     go("attract");
   }
@@ -274,6 +286,7 @@ function drawResults(r: Result): void {
   const acc = Math.round(r.accuracy * 100);
   const line = `Reaction ${r.reactionMedianMs} ms   -   Accuracy ${acc}%   -   On target ${Math.round(r.track.ratio * 100)}%   -   Threats ${r.decide.threatHits}, allies hit ${r.decide.allyHits}`;
   text(ctx, line, W / 2, 325, 24, COLORS.ink, "center", 600);
+  drawSkillProfile();
   text(ctx, "Enter your initials", W / 2, 395, 30, COLORS.muted, "center", 700);
   SLOT_X.forEach((x, i) => {
     text(ctx, "▲", x, SLOT_Y - 95, 40, COLORS.accent);
@@ -281,6 +294,28 @@ function drawResults(r: Result): void {
     text(ctx, "▼", x, SLOT_Y + 95, 40, COLORS.accent);
   });
   button(ctx, "SAVE", OK_BTN.x, OK_BTN.y, OK_BTN.w, OK_BTN.h, inBtn(pointer, OK_BTN));
+}
+
+function drawSkillProfile(): void {
+  if (!profile) return;
+  ctx.fillStyle = "rgba(5,14,30,0.65)";
+  ctx.fillRect(45, 415, 515, 300);
+  text(ctx, "YOUR SKILLS TODAY", 70, 446, 25, COLORS.accent, "left", 800);
+  if (profile.kind === "insufficient") {
+    text(ctx, "Not enough players yet today", 70, 500, 25, COLORS.ink, "left", 600);
+    return;
+  }
+  const rows = [
+    ["FLICK · median reaction", profile.skills.flick, result?.flick.reactionMedianMs === null ? "No flick hits" : "Not enough data yet"],
+    ["TRACK · time on target", profile.skills.track, "Not enough data yet"],
+    ["DECIDE · click accuracy", profile.skills.decide, "Not enough data yet"],
+  ] as const;
+  rows.forEach(([label, comparison, fallback], i) => {
+    text(ctx, label, 70, 485 + i * 58, 22, COLORS.muted, "left", 700);
+    text(ctx, comparison?.label ?? fallback, 70, 511 + i * 58, 25, COLORS.ink, "left", 700);
+  });
+  const strongest = profile.strongest.map((name) => name.toUpperCase()).join(" / ");
+  text(ctx, strongest ? `Strongest: ${strongest}` : "Strongest: not enough data yet", 70, 690, 23, COLORS.accent, "left", 700);
 }
 
 function drawSaved(): void {

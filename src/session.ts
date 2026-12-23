@@ -56,12 +56,13 @@ export interface Result {
   tier: string;
   reactionMedianMs: number;
   accuracy: number;
-  flick: { hits: number; misses: number; expired: number; points: number };
+  flick: { hits: number; misses: number; expired: number; points: number; reactionMedianMs: number | null };
   track: { onTargetMs: number; ratio: number; points: number };
-  decide: { threatHits: number; allyHits: number; threatMissed: number; allyIgnored: number; points: number };
+  decide: { threatHits: number; allyHits: number; threatMissed: number; allyIgnored: number; points: number; accuracy: number };
 }
 
 export const FLICK_R = 44;
+export const FLICK_MAX_LIFE_MS = 1200;
 export const TRACK_R = 58;
 export const DECIDE_R = 48;
 const MAX_DECIDE_TARGETS = 2;
@@ -211,7 +212,7 @@ export class Session {
       tier: tierFor(this.score).name,
       reactionMedianMs: median(reactions),
       accuracy: this.clicks === 0 ? 0 : this.clickHits / this.clicks,
-      flick: { hits: this.flick.hits, misses: this.flick.misses, expired: this.flick.expired, points: this.flick.points },
+      flick: { hits: this.flick.hits, misses: this.flick.misses, expired: this.flick.expired, points: this.flick.points, reactionMedianMs: this.flick.reactions.length ? median(this.flick.reactions) : null },
       track: { onTargetMs: Math.round(this.track.onTargetMs), ratio: this.track.onTargetMs / DURATION.track, points: trackPts },
       decide: {
         threatHits: this.decide.threatHits,
@@ -219,6 +220,7 @@ export class Session {
         threatMissed: this.decide.threatMissed,
         allyIgnored: this.decide.allyIgnored,
         points: this.decide.points,
+        accuracy: this.decide.threatHits / (this.decide.threatHits + this.decide.allyHits + this.decide.misses || 1),
       },
     };
   }
@@ -281,7 +283,7 @@ export class Session {
         return;
       }
       const p = this.pickPoint(FLICK_R, 260);
-      this.targets.push({ id: this.nextId++, kind: "flick", x: p.x, y: p.y, r: FLICK_R, born: this.time, life: 1200 - 350 * progress });
+      this.targets.push({ id: this.nextId++, kind: "flick", x: p.x, y: p.y, r: FLICK_R, born: this.time, life: FLICK_MAX_LIFE_MS - 350 * progress });
       this.spawnIn = Number.POSITIVE_INFINITY;
       return;
     }
