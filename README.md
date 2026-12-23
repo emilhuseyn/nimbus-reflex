@@ -94,7 +94,14 @@ and that survives a full day of strangers. So the design started from the booth,
 
 ## JetBrains tools
 
-To be filled in from the actual IDE sessions.
+To be filled in from the actual Junie sessions, with their logs in `docs/junie/`.
+
+## How it was built (AI disclosure)
+
+Nearly all of the code here was written by AI coding agents. Version 1 (game, leaderboard, soak and browser
+tests, 18 November 2026) was written by Claude Code, Anthropic's coding agent. Features added later with Junie,
+JetBrains' coding agent, are listed above with their session logs. `AGENTS.md` holds the guidelines both agents
+follow.
 
 ## Credits
 
