@@ -134,3 +134,59 @@ test("populated skill profile is drawn beside the unchanged initials controls", 
   ]));
   await page.screenshot({ path: "test-results/skill-profile.png" });
 });
+
+// README screenshot: six players saved earlier today and a run played at human speed (270-410 ms reactions,
+// some misses, an imperfect track), so the skill profile looks like a real booth visitor's.
+test("skill profile after a human-paced run against today's players", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const now = new Date();
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const rows: [string, number, number, number, number][] = [
+      ["AKI", 5120, 410, 11800, 0.78], ["BEX", 4380, 470, 9600, 0.7], ["JUN", 6650, 360, 13900, 0.86],
+      ["MOR", 3910, 520, 8700, 0.64], ["RAY", 5870, 395, 12600, 0.81], ["TIA", 7240, 345, 14800, 0.9],
+    ];
+    const entries = rows.map(([initials, score, flick, track, decide], i) => ({
+      initials, score, day, at: new Date(now.getTime() - (6 - i) * 600000).toISOString(),
+      reactionMs: flick, accuracy: decide,
+      skillStats: { flickReactionMs: flick, trackOnTargetMs: track, decideAccuracy: decide },
+    }));
+    localStorage.setItem("nimbus-reflex.v1.entries", JSON.stringify(entries));
+  });
+  await page.reload();
+  await page.evaluate(() => {
+    let seed = 7;
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    const delay = new Map<number, number>();
+    window.__nimbus.click(800, 470);
+    const session = window.__nimbus.session!;
+    while (!session.done) {
+      session.update(20);
+      if (session.phase === "flick" || session.phase === "decide") {
+        for (const target of [...session.targets]) {
+          if (!delay.has(target.id)) delay.set(target.id, 270 + rand() * 140);
+          if (session.time - target.born < delay.get(target.id)!) continue;
+          delay.set(target.id, Number.POSITIVE_INFINITY);
+          if (target.kind === "ally" && rand() > 0.15) continue;
+          const off = rand() < 0.1 ? 80 : 0;
+          session.pointerDown(target.x + off, target.y);
+          session.pointerUp();
+          break;
+        }
+      } else if (session.phase === "track") {
+        const p = session.trackPosition();
+        const drift = session.time / 1000;
+        session.pointerDown(p.x + Math.sin(drift * 1.7) * 75, p.y + Math.cos(drift * 1.1) * 35);
+      } else if (session.pointer.down) {
+        session.pointerUp();
+      }
+    }
+  });
+  await expect.poll(() => page.evaluate(() => window.__nimbus.screen)).toBe("results");
+  await page.evaluate(() => window.__nimbus.move(1480, 860));
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "e2e/shots/skill-profile.png" });
+});

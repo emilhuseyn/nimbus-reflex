@@ -5,6 +5,10 @@ leaderboard on a second screen that works without Wi-Fi.
 
 Entry for Category 3 (Event Mini Game) of the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026.
 
+- **Live demo:** https://emilhuseyn.github.io/nimbus-reflex/ (game) and
+  https://emilhuseyn.github.io/nimbus-reflex/board.html (leaderboard screen, open it in a second tab)
+- **Demo video (2:37):** https://youtu.be/dfqqcw97wKo
+
 ![Results screen with today's skill profile](e2e/shots/skill-profile.png)
 
 ## How a run goes
@@ -72,7 +76,8 @@ Tested two ways:
   p10 4,039, median 6,449, p90 10,650.
 - `e2e/booth.spec.ts` drives the real game in Chromium with the board open in a second tab: two full runs in a
   row, initials, save, live board update, back to the title, plus a check that the skill profile is drawn beside
-  the unchanged initials controls. Screenshots are in `e2e/shots/`.
+  the unchanged initials controls, and a human-paced run against six sample players for the skill profile
+  screenshot. Screenshots are in `e2e/shots/`.
 
 ## Run it
 
@@ -80,7 +85,7 @@ Tested two ways:
 npm install
 npm run dev        # game at http://localhost:5173, board at /board.html
 npm test           # unit and soak tests (Vitest)
-npm run e2e        # browser test (Playwright, Chromium)
+npm run e2e        # browser tests (Playwright, Chromium)
 npm run build      # static files in dist/, ready for any web host or a USB stick
 ```
 

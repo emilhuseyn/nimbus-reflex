@@ -52,7 +52,7 @@ finished diff without the build session's assumptions.
 - Junie's review was focused: it ran the profile tests and the type check, but not the full browser test, to
   avoid overwriting screenshots. The full suite was re-run after the fix (19 unit tests, 2 browser tests,
   build).
-- The first Junie report mentioned whitespace warnings from `git diff --check`; the files turned out to be clean.
+- Junie's run 03 (fix) report mentioned whitespace warnings from `git diff --check`; the files turned out to be clean.
 
 ## Numbers
 
