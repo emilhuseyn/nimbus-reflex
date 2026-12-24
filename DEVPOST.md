@@ -1,7 +1,7 @@
 # Devpost submission draft: Nimbus Reflex
 
 Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" Hackathon 2026. Lines marked
-**[PENDING]** wait for Emil: the public repo and the YouTube upload. Nothing here is submitted yet.
+**[PENDING]** wait for Emil: the public repo and switching the video to Public. Nothing here is submitted yet.
 
 ## Form fields
 
@@ -12,7 +12,7 @@ Working draft of the Devpost form for the Cloud9 x JetBrains "Sky's The Limit" H
 - **Code repository:** https://github.com/emilhuseyn/nimbus-reflex (public, MIT licence) **[PENDING: made public]**
 - **Working demo:** https://emilhuseyn.github.io/nimbus-reflex/ (game) and `/board.html` (leaderboard)
   **[PENDING: GitHub Pages after the repo is public]**
-- **Demo video (YouTube, public, under 3 minutes):** **[PENDING]**
+- **Demo video (YouTube, public, under 3 minutes):** https://youtu.be/dfqqcw97wKo (2:37) **[PENDING: Unlisted now, switched to Public at "public et"]**
 - **Bonus prize link (Best AI-Powered Workflow Story):** https://github.com/emilhuseyn/nimbus-reflex/blob/main/AI_SHOWCASE.md **[PENDING]**
 - **Built with:** typescript, vite, canvas, vitest, playwright, junie **[add webstorm only if it gets used]**
 
