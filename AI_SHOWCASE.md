@@ -5,8 +5,8 @@
 
 ## The short version
 
-Two AI coding agents built this booth game, and the most useful thing one of them did was catch the other's
-mistakes.
+Two AI coding agents built this booth game. The most useful moment was Junie's code review catching two bugs in
+the feature Junie had just written, before anyone played it.
 
 - **Claude Code** (Anthropic) wrote version 1 in November 2026: the three-round game, the offline leaderboard,
   a 500-player soak test and a browser test.
@@ -44,8 +44,8 @@ Ultimate). Claude Code started them, acting as Emil's operator; Emil did not typ
    from 0 up to the longest possible target lifetime.
 
 Neither bug broke a test or the build. Both were the kind a player would never report and a booth would show
-all day. That is the case for running a second agent as a reviewer: it does not share the first agent's
-assumptions.
+all day. That is the case for a separate review run after the build run: a fresh review session reads the
+finished diff without the build session's assumptions.
 
 ## What did not go perfectly
 
